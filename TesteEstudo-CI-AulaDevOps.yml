@@ -1,0 +1,36 @@
+# Variable 'keystorage' was defined in the Variables tab
+trigger:
+  branches:
+    include:
+    - refs/heads/main
+  batch: True
+jobs:
+- job: Job_1
+  displayName: Agent job 1 Aula DevOps
+  pool:
+    vmImage: windows-latest
+  steps:
+  - checkout: self
+    fetchDepth: 1
+  - task: ms-devlabs.custom-terraform-tasks.custom-terraform-installer-task.TerraformInstaller@1
+    displayName: Install Terraform v1.14.8
+    inputs:
+      terraformVersion: v1.14.8
+  - task: ms-devlabs.custom-terraform-tasks.custom-terraform-release-task.TerraformTask@5
+    displayName: 'Terraform : Inicializar'
+    inputs:
+      backendServiceArm: 2331f5cc-2045-4094-97de-d27b1d820035
+      backendAzureRmResourceGroupName: rg-terraformdevops-001
+      backendAzureRmStorageAccountName: stterraformdevops02
+      backendAzureRmContainerName: terraform
+      backendAzureRmKey: $(keystorage)
+  - task: ms-devlabs.custom-terraform-tasks.custom-terraform-release-task.TerraformTask@5
+    displayName: 'Terraform : Validate'
+    inputs:
+      command: validate
+  - task: PublishPipelineArtifact@1
+    displayName: Publish Pipeline Artifact
+    inputs:
+      path: $(System.DefaultWorkingDirectory)
+      artifactName: terraform
+...
